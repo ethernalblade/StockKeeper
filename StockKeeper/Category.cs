@@ -1,6 +1,6 @@
 ﻿namespace StockKeeper
 {
-    enum Category
+    public enum Category
     {
         Cable,
         Peripheral,

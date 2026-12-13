@@ -36,7 +36,7 @@
                 else { _price = value; }
             }
         }
-
+    
         public int Amount { get; private set; }
         public int MinimumAmount { get; private set; }
 
