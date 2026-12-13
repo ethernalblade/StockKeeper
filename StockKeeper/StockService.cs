@@ -77,6 +77,30 @@
         {
             return _items.Values.ToList();
         }
+        public List<Item> Sort(IEnumerable<Item> items, SortField field, SortOrder order)
+        {
+            List<Item> result;
+            switch (field)
+            {
+                case SortField.Name:
+                    result = items.OrderBy(v => v.Name).ToList();
+                    break;
+                case SortField.Price:
+                    result = items.OrderBy(v => v.Price).ToList();
+                    break;
+                case SortField.Amount:
+                    result = items.OrderBy(v => v.Amount).ToList();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(field), $"{nameof(field)} is not a valid enum value");
+            }
+            if(order == SortOrder.Descending)
+            {
+                result.Reverse();
+            }
+            return result;
+
+        }
 
     }
 }
