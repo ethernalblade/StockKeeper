@@ -101,6 +101,18 @@
             return result;
 
         }
+        public decimal TotalItemsCost()
+        {
+            return _items.Values.Sum(v => v.Price * v.Amount);
+        }
+        public List<Item> LowStockItems()
+        {
+            return _items.Values.Where(v => v.Amount <= v.MinimumAmount).ToList();
+        }
+        public Dictionary<Category,int> CountByCategory()
+        {
+            return _items.Values.GroupBy(v => v.Category).ToDictionary(g => g.Key, g => g.Count());
+        }
 
     }
 }
