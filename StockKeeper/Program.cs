@@ -26,6 +26,9 @@ while (running)
             case 1:
                 AddItemMenu(stockService, joined);
                 break;
+            case 3:
+                RemoveItemMenu(stockService);
+                break;
             case 4:
                 StockMenu(stockService, "in");
                 break;
@@ -176,4 +179,15 @@ static void StockMenu(StockService service, string act)
         return;
     }
     Console.WriteLine($"Item ART:{result.Article} stocked {act} successfully! Current amount: {result.Amount}");
+}
+static void RemoveItemMenu(StockService service)
+{
+    string article = ReadNonEmptyString("Enter item Article: ");
+    var result = service.RemoveItem(article);
+    if(result == null)
+    {
+        Console.WriteLine("Item not found");
+        return;
+    }
+    Console.WriteLine($"Item ART:{result.Article} removed successfully!");
 }
