@@ -48,6 +48,10 @@ while (running)
             case 9:
                 ShowAllItemsMenu(stockService);
                 break;
+            case 10:
+                ReportsMenu(stockService);
+                break;
+
 
             default: Console.WriteLine("Unknown option"); break;
 
@@ -224,3 +228,45 @@ static void FilterByCategoryMenu(StockService service, string joined)
     var result = service.FilterByCategory(category);
     PrintItems(result);
 }
+static void ReportsMenu(StockService service)
+{
+    while (true)
+    {
+        DrawReportsMenu();
+        int answer = ReadInt("Enter a number: ");
+        switch (answer)
+        {
+            case 0:
+                return;
+            case 1:
+                Console.WriteLine($"Total items cost: {service.TotalItemsCost()} EUR");
+                break;
+            case 2:
+                var lowstock = service.LowStockItems();
+                PrintItems(lowstock);
+                break;
+            case 3:
+                var counts = service.CountByCategory();
+                if(counts.Count == 0)
+                {
+                    Console.WriteLine("No items");
+                    break;
+                }
+                foreach (var pair in counts)
+                {
+                    Console.WriteLine($"{pair.Key}: {pair.Value}");
+                }
+                break;
+            default:
+                Console.WriteLine("Unknown option"); 
+                break;
+        }
+    }
+}
+
+
+//Console.WriteLine("=== ReportsMenu ===");
+//Console.WriteLine("1. Total stock cost");
+//Console.WriteLine("2. Low stock items");
+//Console.WriteLine("3. Count by category");
+//Console.WriteLine("0. Back");
