@@ -1,4 +1,5 @@
 ﻿using StockKeeper;
+using System.Xml.Linq;
 
 StockService stockService = new StockService();
 
@@ -37,6 +38,12 @@ while (running)
                 break;
             case 6:
                 FindByArticleMenu(stockService);
+                break;
+            case 7:
+                SearchByNameMenu(stockService);
+                break;
+            case 8:
+                FilterByCategoryMenu(stockService, joined);
                 break;
             case 9:
                 ShowAllItemsMenu(stockService);
@@ -204,4 +211,16 @@ static void FindByArticleMenu(StockService service)
         return;
     }
     PrintItems([result]);
+}
+static void SearchByNameMenu(StockService service)
+{
+    string name = ReadNonEmptyString("Enter item Name: ");
+    var result = service.SearchByName(name);
+    PrintItems(result);
+}
+static void FilterByCategoryMenu(StockService service, string joined)
+{
+    Category category = ReadCategory($"{joined}\nEnter items Category: ");
+    var result = service.FilterByCategory(category);
+    PrintItems(result);
 }
