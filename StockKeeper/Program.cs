@@ -35,6 +35,9 @@ while (running)
             case 5:
                 StockMenu(stockService, "out");
                 break;
+            case 6:
+                FindByArticleMenu(stockService);
+                break;
             case 9:
                 ShowAllItemsMenu(stockService);
                 break;
@@ -140,9 +143,9 @@ static void AddItemMenu(StockService service, string joined){
     Console.WriteLine("Item added successfully!");
 }
 
-static void PrintItems(List<Item> items)
+static void PrintItems(IEnumerable<Item> items)
 {
-    if(items.Count == 0)
+    if(!items.Any())
     {
         Console.WriteLine("No items");
         return;
@@ -190,4 +193,15 @@ static void RemoveItemMenu(StockService service)
         return;
     }
     Console.WriteLine($"Item ART:{result.Article} removed successfully!");
+}
+static void FindByArticleMenu(StockService service)
+{
+    string article = ReadNonEmptyString("Enter item Article: ");
+    var result = service.FindByArticle(article);
+    if (result == null)
+    {
+        Console.WriteLine("Item not found");
+        return;
+    }
+    PrintItems([result]);
 }
