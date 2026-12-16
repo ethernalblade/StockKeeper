@@ -26,6 +26,12 @@ while (running)
             case 1:
                 AddItemMenu(stockService, joined);
                 break;
+            case 4:
+                StockMenu(stockService, "in");
+                break;
+            case 5:
+                StockMenu(stockService, "out");
+                break;
             case 9:
                 ShowAllItemsMenu(stockService);
                 break;
@@ -148,4 +154,26 @@ static void ShowAllItemsMenu(StockService service)
 {
     var allItems = service.GetAllItems();
     PrintItems(allItems);
+}
+
+static void StockMenu(StockService service, string act)
+{
+    Item? result;
+    string article = ReadNonEmptyString("Enter item Article: ");
+    if (act == "in")
+    {
+        int amount = ReadInt("Enter amount to add:");
+        result = service.StockIn(article, amount);
+    }
+    else 
+    {
+        int amount = ReadInt("Enter amount to remove:");
+        result = service.StockOut(article, amount);
+    }
+    if (result == null)
+    {
+        Console.WriteLine("Item not found");
+        return;
+    }
+    Console.WriteLine($"Item ART:{result.Article} stocked {act} successfully! Current amount: {result.Amount}");
 }
