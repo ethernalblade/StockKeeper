@@ -51,7 +51,7 @@ Files for later versions are added to the repository as they are written.
 
 ## Roadmap
 
-- [ ] v1: warehouse in memory (items, service, reports, menu)
+- [x] v1: warehouse in memory (items, service, reports, menu)
 - [ ] v2: JSON storage behind `IStorage`
 - [ ] v3: SQLite storage, switching between JSON and SQLite without changing the service
 - [ ] v4: unit tests, final README, `v1.0` release
