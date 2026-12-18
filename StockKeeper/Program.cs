@@ -1,15 +1,5 @@
 ﻿using StockKeeper;
-using System.Xml.Linq;
-
 StockService stockService = new StockService();
-
-stockService.AddItem("ART001", "Sample Item", Category.Other, 19.99m, 100, 10);
-stockService.AddItem("ART002", "Another Item", Category.Other, 29.99m, 50, 5);
-stockService.AddItem("ART003", "Third Item", Category.Storage, 9.99m, 200, 20);
-stockService.AddItem("ART004", "Secret Item", Category.Storage, 5.49m, 500, 1);
-stockService.AddItem("ART005", "Fabulous Item", Category.Storage, 2.19m, 70, 6);
-stockService.AddItem("ART006", "Legendery Item", Category.Network, 6.29m, 300, 2);
-
 string joined = string.Join(", ", Enum.GetNames(typeof(Category)));
 bool running = true;
 while (running)
@@ -20,12 +10,15 @@ while (running)
     {
         switch (answer)
         {
-            
+
             case 0:
                 running = false;
                 break;
             case 1:
                 AddItemMenu(stockService, joined);
+                break;
+            case 2:
+                UpdateItemMenu(stockService, joined);
                 break;
             case 3:
                 RemoveItemMenu(stockService);
@@ -124,7 +117,7 @@ static Category ReadCategory(string prompt)
         string? input = Console.ReadLine();
         if (Enum.TryParse<Category>(input, ignoreCase: true, out Category value)
             && Enum.IsDefined(typeof(Category), value))
-        { 
+        {
             return value;
         }
         Console.WriteLine("Please enter a valid category.");
@@ -143,7 +136,8 @@ static decimal ReadDecimal(string prompt)
         Console.WriteLine("Please enter a valid price value.");
     }
 }
-static void AddItemMenu(StockService service, string joined){
+static void AddItemMenu(StockService service, string joined)
+{
     string article = ReadNonEmptyString("Enter new item Article: ");
     string name = ReadNonEmptyString("Enter new item Name: ");
     Category category = ReadCategory($"{joined}\nEnter new item Category: ");
@@ -156,12 +150,12 @@ static void AddItemMenu(StockService service, string joined){
 
 static void PrintItems(IEnumerable<Item> items)
 {
-    if(!items.Any())
+    if (!items.Any())
     {
         Console.WriteLine("No items");
         return;
     }
-    foreach(var i in items)
+    foreach (var i in items)
     {
         Console.WriteLine($"{i.Article} | {i.Name} | {i.Category} | {i.Price} EUR | qty: {i.Amount} | MA: {i.MinimumAmount} |");
     }
@@ -169,8 +163,45 @@ static void PrintItems(IEnumerable<Item> items)
 }
 static void ShowAllItemsMenu(StockService service)
 {
-    var allItems = service.GetAllItems();
-    PrintItems(allItems);
+    var items = service.GetAllItems();
+    int? sortType = ReadOptionalInt("Sort by 1. Name  2. Price  3. Amount  (Enter to skip)\n>");
+    if (sortType != null)
+    {
+        SortField field;
+        switch (sortType)
+        {
+            case 1:
+                field = SortField.Name;
+                break;
+            case 2:
+                field = SortField.Price;
+                break;
+            case 3:
+                field = SortField.Amount;
+                break;
+            default:
+                Console.WriteLine("Unknown option");
+                return;
+        }
+
+        int sortOrder = ReadInt("Order 1. Ascending  2. Descending\n>");
+        SortOrder order;
+        switch (sortOrder)
+        {
+            case 1:
+                order = SortOrder.Ascending;
+                break;
+            case 2:
+                order = SortOrder.Descending;
+                break;
+            default:
+                Console.WriteLine("Unknown option");
+                return;
+        }
+
+        items = service.Sort(items, field, order);
+    }
+    PrintItems(items);
 }
 
 static void StockMenu(StockService service, string act)
@@ -182,7 +213,7 @@ static void StockMenu(StockService service, string act)
         int amount = ReadInt("Enter amount to add:");
         result = service.StockIn(article, amount);
     }
-    else 
+    else
     {
         int amount = ReadInt("Enter amount to remove:");
         result = service.StockOut(article, amount);
@@ -198,7 +229,7 @@ static void RemoveItemMenu(StockService service)
 {
     string article = ReadNonEmptyString("Enter item Article: ");
     var result = service.RemoveItem(article);
-    if(result == null)
+    if (result == null)
     {
         Console.WriteLine("Item not found");
         return;
@@ -247,7 +278,7 @@ static void ReportsMenu(StockService service)
                 break;
             case 3:
                 var counts = service.CountByCategory();
-                if(counts.Count == 0)
+                if (counts.Count == 0)
                 {
                     Console.WriteLine("No items");
                     break;
@@ -258,15 +289,109 @@ static void ReportsMenu(StockService service)
                 }
                 break;
             default:
-                Console.WriteLine("Unknown option"); 
+                Console.WriteLine("Unknown option");
                 break;
         }
     }
 }
+static string? ReadOptionalString(string prompt)
+{
+    Console.Write(prompt);
+    string? input = Console.ReadLine();
+    if (string.IsNullOrWhiteSpace(input))
+    {
+        return null;
+    }
+    return input;
+}
+static int? ReadOptionalInt(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? input = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return null;
+        }
+        else if (int.TryParse(input, out int value))
+        {
+            return value;
+        }
+        Console.WriteLine("Please enter a valid number.");
+    }
+}
+
+static Category? ReadOptionalCategory(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? input = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return null;
+        }
+        else if (Enum.TryParse<Category>(input, ignoreCase: true, out Category value)
+        && Enum.IsDefined(typeof(Category), value))
+        {
+            return value;
+        }
+        Console.WriteLine("Please enter a valid category.");
+    }
+}
+static decimal? ReadOptionalDecimal(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? input = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return null;
+        }
+        else if (decimal.TryParse(input, out decimal value))
+        {
+            return value;
+        }
+        Console.WriteLine("Please enter a valid price value.");
+    }
+}
+
+static void UpdateItemMenu(StockService service, string joined)
+{
+    string article = ReadNonEmptyString("Enter item Article: ");
+    var result = service.FindByArticle(article);
+    if (result == null)
+    {
+        Console.WriteLine("Item not found");
+        return;
+    }
+    PrintItems([result]);
 
 
-//Console.WriteLine("=== ReportsMenu ===");
-//Console.WriteLine("1. Total stock cost");
-//Console.WriteLine("2. Low stock items");
-//Console.WriteLine("3. Count by category");
-//Console.WriteLine("0. Back");
+    string? newName = ReadOptionalString("Enter new Name (Enter to keep current): ");
+
+    Category? newCategory = ReadOptionalCategory($"{joined}\nEnter new Category (Enter to keep current): ");
+
+    decimal? newPrice = ReadOptionalDecimal("Enter new price (Enter to keep current): ");
+
+    int? newMinimumAmount = ReadOptionalInt("Enter new minimum amount (Enter to keep current): ");
+    if (newName == null && newCategory == null && newPrice == null && newMinimumAmount == null)
+    {
+        Console.WriteLine("Nothing to change");
+        return;
+    }
+    var changedItem = service.UpdateItem(result.Article, newName, newCategory, newPrice, newMinimumAmount);
+    if (changedItem == null)
+    {
+        Console.WriteLine("Item not found");
+        return;
+    }
+    Console.WriteLine("Item has changed successfully!");
+    PrintItems([changedItem]);
+
+
+}
+
+
